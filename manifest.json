@@ -1,0 +1,13 @@
+{
+  "name": "Load Calculator",
+  "short_name": "Load Calc",
+  "description": "Calculates what plates to load on your bar for a target weight",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#14181C",
+  "theme_color": "#14181C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
