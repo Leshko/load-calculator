@@ -1,0 +1,9 @@
+services:
+  load-calculator:
+    image: ghcr.io/leshko/load-calculator:latest
+    # To build from this folder instead of pulling, comment out "image" and use:
+    # build: .
+    container_name: load-calculator
+    ports:
+      - "8085:80"
+    restart: unless-stopped

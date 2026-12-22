@@ -24,6 +24,33 @@ Open `index.html` in a browser, or serve the folder (the service worker only run
 npx serve .
 ```
 
-## Deploy
+## Docker
 
-Currently deployed on Netlify at https://warm-gaufre-854a91.netlify.app. Publish directory is the repo root; there is no build command.
+Every push to `main` builds an image (amd64 and arm64) and publishes it to `ghcr.io/leshko/load-calculator:latest`. It is a small nginx container that serves the app on port 80.
+
+```
+docker run -d --name load-calculator -p 8085:80 --restart unless-stopped ghcr.io/leshko/load-calculator:latest
+```
+
+or `docker compose up -d` with the included `docker-compose.yml`. Then open `http://<server>:8085`.
+
+### Unraid
+
+1. Docker tab → **Add Container** (at the bottom).
+2. Fill in:
+   - **Name:** `load-calculator`
+   - **Repository:** `ghcr.io/leshko/load-calculator:latest`
+   - **Network Type:** `Bridge`
+   - **WebUI:** `http://[IP]:[PORT:80]/`
+   - **Add another Path, Port, Variable…** → **Port**: Container Port `80`, Host Port `8085` (any free port), Connection Type `TCP`.
+3. **Apply.** Open it from the container's icon → WebUI, or `http://<unraid-ip>:8085`.
+
+No volumes are needed: your plates and settings are saved in each phone's browser, not on the server.
+
+To update after a new push, click the container's icon → **Force update** (or turn on auto-updates with the CA Auto Update plugin).
+
+Installing it to a phone's home screen as an app (and offline use) needs HTTPS, for example through a reverse proxy or Cloudflare tunnel. Over plain `http://<ip>` the calculator still works in the browser.
+
+## Netlify
+
+Also deployed on Netlify at https://warm-gaufre-854a91.netlify.app. Publish directory is the repo root; there is no build command.
