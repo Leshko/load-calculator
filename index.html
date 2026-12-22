@@ -65,7 +65,11 @@
   .bar-pick.active small { color: #14181C; opacity: 0.75; }
   .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
   .section-hint { font-size: 12px; color: #8A97A3; margin: 0 0 14px; }
-  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .one-sided-opt { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8A97A3; cursor: pointer; }
+  .one-sided-opt input { width: 18px; height: 18px; accent-color: #E8B923; margin: 0; }
+  .add-row .one-sided-opt { flex-basis: 100%; }
+  .add-row.bars { flex-wrap: wrap; }
   .bar-row input[type=text] { flex: 1; min-width: 0; font-size: 15px; padding: 8px 10px; }
   .bar-row input[type=number] { width: 84px; font-size: 15px; padding: 8px 10px; }
   .bar-row .unit-note { font-size: 13px; color: #8A97A3; }
@@ -133,6 +137,7 @@
         <input type="text" id="newBarName" placeholder="Bar name" />
         <input type="number" id="newBarWeight" inputmode="decimal" placeholder="Weight" />
         <button class="add-btn" id="addBarBtn">Add</button>
+        <label class="one-sided-opt"><input type="checkbox" id="newBarOneSided" /> One-sided</label>
       </div>
     </div>
 
@@ -164,6 +169,8 @@ const DEFAULT_BARS = [
   { id: "b-olympic", name: "Olympic bar", weight: 45 },
   { id: "b-light", name: "Light bar", weight: 10 },
 ];
+const ONE_SIDED_BAR = { id: "b-onesided", name: "One-sided", weight: 0, oneSided: true };
+const CONFIG_VERSION = 2; // v2 added one-sided bars
 
 function loadSaved() {
   try {
@@ -179,7 +186,7 @@ function loadSaved() {
 
 function saveConfig() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ unit, bars, selectedBarId, plates }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: CONFIG_VERSION, unit, bars, selectedBarId, plates }));
   } catch (e) {
     // storage unavailable — app still works, just won't persist
   }
@@ -200,6 +207,10 @@ if (saved && Array.isArray(saved.bars)) {
 } else {
   bars = DEFAULT_BARS.map((b) => ({ ...b }));
   selectedBarId = bars[0].id;
+}
+// Settings saved before one-sided bars existed get the one-sided bar added once.
+if (!(saved && saved.version >= 2) && !bars.some((b) => b.oneSided)) {
+  bars.push({ ...ONE_SIDED_BAR });
 }
 
 function selectedBar() {
@@ -265,7 +276,7 @@ function solveLoad(perSideTarget, plateInput) {
 function renderBarPicker() {
   const picker = document.getElementById("barPicker");
   const options = [
-    ...[...bars].sort((a, b) => b.weight - a.weight).map((b) => ({ id: b.id, name: b.name || "Bar", sub: `${b.weight} ${unit}` })),
+    ...[...bars].sort((a, b) => b.weight - a.weight).map((b) => ({ id: b.id, name: b.name || "Bar", sub: `${b.weight} ${unit}${b.oneSided ? " · one side" : ""}` })),
     { id: NO_BAR, name: "No bar", sub: `0 ${unit}` },
   ];
   picker.innerHTML = options.map((o) => `
@@ -294,12 +305,15 @@ function renderResult() {
     return;
   }
 
-  const perSide = (targetVal - bar) / 2;
-  const plateInput = plates.filter((p) => p.count >= 2)
-    .map((p) => ({ weight: p.weight, pairsAvailable: Math.floor(p.count / 2) }));
+  // One-sided bars load every plate on one side; normal bars load matching pairs.
+  const oneSided = !!(barObj && barObj.oneSided);
+  const sides = oneSided ? 1 : 2;
+  const perSide = (targetVal - bar) / sides;
+  const plateInput = plates.filter((p) => p.count >= sides)
+    .map((p) => ({ weight: p.weight, pairsAvailable: Math.floor(p.count / sides) }));
   const { used, remainder } = solveLoad(perSide, plateInput);
   const achievedPerSide = perSide - remainder;
-  const achievedTotal = Math.round((bar + achievedPerSide * 2) * 1000) / 1000;
+  const achievedTotal = Math.round((bar + achievedPerSide * sides) * 1000) / 1000;
   const exact = remainder < 1e-6;
 
   const colorFor = (w) => {
@@ -318,7 +332,7 @@ function renderResult() {
   area.innerHTML = `
     <div class="card">
       <div class="bar-visual">
-        ${blocks([...used].reverse())}
+        ${oneSided ? "" : blocks([...used].reverse())}
         <div class="bar-shaft"${barObj ? "" : ' style="background:#2A323A"'}></div>
         ${blocks(used)}
       </div>
@@ -327,10 +341,12 @@ function renderResult() {
       </div>
       ${exact
         ? `<div class="result-sub" style="color:#3E8A67">Exact match</div>`
-        : `<div class="result-sub" style="color:#C9971F">Closest possible — off by ${(remainder*2).toFixed(2)} ${unit} (short ${remainder.toFixed(2)} ${unit} per side)</div>`
+        : oneSided
+          ? `<div class="result-sub" style="color:#C9971F">Closest possible — off by ${remainder.toFixed(2)} ${unit}</div>`
+          : `<div class="result-sub" style="color:#C9971F">Closest possible — off by ${(remainder*2).toFixed(2)} ${unit} (short ${remainder.toFixed(2)} ${unit} per side)</div>`
       }
       <div class="per-side">
-        <div class="per-side-label">Per side${barObj ? ` · ${escapeHtml(barObj.name || "Bar")} ${bar} ${unit}` : " · no bar"}</div>
+        <div class="per-side-label">${oneSided ? "On one side" : "Per side"}${barObj ? ` · ${escapeHtml(barObj.name || "Bar")} ${bar} ${unit}` : " · no bar"}</div>
         ${chips}
       </div>
     </div>
@@ -351,6 +367,7 @@ function renderBars() {
       <input type="number" inputmode="decimal" data-id="${escapeHtml(b.id)}" data-field="weight" value="${b.weight}" aria-label="Bar weight" />
       <span class="unit-note">${unit}</span>
       <button class="del-btn" data-id="${escapeHtml(b.id)}" aria-label="Delete bar">✕</button>
+      <label class="one-sided-opt"><input type="checkbox" data-id="${escapeHtml(b.id)}" data-field="oneSided"${b.oneSided ? " checked" : ""} /> One-sided (all plates go on one side)</label>
     </div>`).join("");
 
   list.querySelectorAll("input").forEach((input) => {
@@ -358,6 +375,7 @@ function renderBars() {
       const { id, field } = input.dataset;
       bars = bars.map((b) => {
         if (b.id !== id) return b;
+        if (field === "oneSided") return { ...b, oneSided: input.checked };
         if (field === "weight") {
           const w = parseFloat(input.value);
           return { ...b, weight: isNaN(w) || w < 0 ? 0 : w };
@@ -458,9 +476,10 @@ document.getElementById("addBarBtn").onclick = () => {
   const w = parseFloat(weightEl.value);
   if (isNaN(w) || w < 0) { weightEl.focus(); return; }
   const id = `b-${Date.now()}`;
-  bars.push({ id, name: nameEl.value.trim() || "Bar", weight: w });
+  const oneSidedEl = document.getElementById("newBarOneSided");
+  bars.push({ id, name: nameEl.value.trim() || "Bar", weight: w, oneSided: oneSidedEl.checked });
   if (selectedBarId === NO_BAR && bars.length === 1) selectedBarId = id;
-  nameEl.value = ""; weightEl.value = "";
+  nameEl.value = ""; weightEl.value = ""; oneSidedEl.checked = false;
   saveConfig();
   renderBars();
 };

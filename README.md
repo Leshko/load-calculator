@@ -3,6 +3,7 @@
 "What goes on the bar." Enter a target weight and it shows which plates to load on each side, using only the plates you own.
 
 - Pick a bar (or "No bar") with the quick buttons above the target weight.
+- One-sided bars (the built-in "One-sided" weighs nothing; tick "One-sided" on any bar in settings) put every plate on one side instead of in pairs.
 - Type a target and get a picture of the loaded bar, plates per side, and the closest weight possible when it can't be hit exactly.
 - The settings screen (gear icon) holds the unit (lb or kg), your bars (name and weight) and your plates (how many you own, both sides combined, and their colors).
 - Settings are saved in the browser (localStorage).
