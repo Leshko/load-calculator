@@ -54,48 +54,103 @@
   .chip { padding: 6px 12px; border-radius: 6px; font-family: monospace; font-size: 14px; font-weight: 700; color: #fff; }
   .empty-note { text-align: center; color: #8A97A3; }
   .warn { background: #3A1F1F; border: 1px solid #8A2E2E; color: #E8A0A0; text-align: center; font-weight: 700; padding: 20px; border-radius: 10px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .topbar .eyebrow { margin-bottom: 0; }
+  .icon-btn { background: #1E252B; border: 1px solid #2A323A; color: #ECEEF0; border-radius: 8px; height: 40px; min-width: 40px; padding: 0 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .bar-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bar-pick { background: #14181C; border: 1px solid #3A434C; color: #ECEEF0; border-radius: 8px; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; line-height: 1.2; }
+  .bar-pick small { display: block; font-size: 12px; font-weight: 600; color: #8A97A3; margin-top: 2px; }
+  .bar-pick.active { background: #E8B923; border-color: #E8B923; color: #14181C; }
+  .bar-pick.active small { color: #14181C; opacity: 0.75; }
+  .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+  .section-hint { font-size: 12px; color: #8A97A3; margin: 0 0 14px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .bar-row input[type=text] { flex: 1; min-width: 0; font-size: 15px; padding: 8px 10px; }
+  .bar-row input[type=number] { width: 84px; font-size: 15px; padding: 8px 10px; }
+  .bar-row .unit-note { font-size: 13px; color: #8A97A3; }
+  .bar-row .del-btn { margin-left: 0; }
+  .add-row.bars input[type=text] { flex: 1; min-width: 0; }
+  .add-row.bars input[type=number] { width: 84px; }
+  .empty-list { color: #8A97A3; font-size: 14px; margin-bottom: 10px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="eyebrow">Load Calculator</div>
-  <h1>What goes on the bar.</h1>
 
-  <div class="card">
-    <div class="row">
-      <div class="barfield">
-        <label class="label">Bar weight</label>
-        <input type="number" id="barWeight" value="10" />
-      </div>
-      <div>
-        <label class="label">Unit</label>
-        <div class="unit-toggle">
-          <button id="unitLb" class="active">lb</button>
-          <button id="unitKg">kg</button>
+  <!-- Main screen -->
+  <div id="mainView">
+    <div class="topbar">
+      <div class="eyebrow">Load Calculator</div>
+      <button class="icon-btn" id="openSettings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <h1>What goes on the bar.</h1>
+
+    <div class="card">
+      <label class="label">Bar</label>
+      <div class="bar-picker" id="barPicker"></div>
+    </div>
+
+    <div class="card">
+      <label class="label" for="target">Target weight</label>
+      <input type="number" id="target" class="target-input" inputmode="decimal" placeholder="e.g. 135" />
+    </div>
+
+    <div id="resultArea"></div>
+  </div>
+
+  <!-- Settings screen -->
+  <div id="settingsView" hidden>
+    <div class="topbar">
+      <button class="icon-btn" id="closeSettings" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Done
+      </button>
+      <div class="eyebrow">Settings</div>
+    </div>
+    <h1>Your gear.</h1>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label class="label">Unit</label>
+          <div class="unit-toggle">
+            <button id="unitLb" class="active">lb</button>
+            <button id="unitKg">kg</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <label class="label" style="margin-bottom:14px;">Your plates (count = total plates you own, both sides)</label>
-    <div id="plateList"></div>
-    <div class="add-row">
-      <input type="number" id="newWeight" placeholder="Add plate weight" />
-      <button class="add-btn" id="addPlateBtn">Add</button>
+    <div class="card">
+      <h2 class="section-title">Bars</h2>
+      <p class="section-hint">Each bar gets a quick-select button above the target weight.</p>
+      <div id="barList"></div>
+      <div class="add-row bars">
+        <input type="text" id="newBarName" placeholder="Bar name" />
+        <input type="number" id="newBarWeight" inputmode="decimal" placeholder="Weight" />
+        <button class="add-btn" id="addBarBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Plates</h2>
+      <p class="section-hint">Count = total plates you own, both sides. Tap a color dot to change it.</p>
+      <div id="plateList"></div>
+      <div class="add-row">
+        <input type="number" id="newWeight" inputmode="decimal" placeholder="Add plate weight" />
+        <button class="add-btn" id="addPlateBtn">Add</button>
+      </div>
     </div>
   </div>
-
-  <div class="card">
-    <label class="label">Target weight</label>
-    <input type="number" id="target" class="target-input" placeholder="e.g. 135" />
-  </div>
-
-  <div id="resultArea"></div>
 </div>
 
 <script>
 const STORAGE_KEY = "loadCalcConfig";
+const NO_BAR = "none";
 
 const DEFAULT_PLATES = [
   { id: "p45", weight: 45, count: 4 },
@@ -103,6 +158,11 @@ const DEFAULT_PLATES = [
   { id: "p10", weight: 10, count: 4 },
   { id: "p5", weight: 5, count: 4 },
   { id: "p2.5", weight: 2.5, count: 4 },
+];
+
+const DEFAULT_BARS = [
+  { id: "b-olympic", name: "Olympic bar", weight: 45 },
+  { id: "b-light", name: "Light bar", weight: 10 },
 ];
 
 function loadSaved() {
@@ -119,16 +179,42 @@ function loadSaved() {
 
 function saveConfig() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ unit, barWeight, plates }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ unit, bars, selectedBarId, plates }));
   } catch (e) {
     // storage unavailable — app still works, just won't persist
   }
 }
 
 const saved = loadSaved();
-let unit = saved ? saved.unit : "lb";
-let barWeight = saved ? saved.barWeight : 10;
+let unit = saved && saved.unit ? saved.unit : "lb";
 let plates = saved ? saved.plates : DEFAULT_PLATES;
+let bars, selectedBarId;
+
+if (saved && Array.isArray(saved.bars)) {
+  bars = saved.bars;
+  selectedBarId = saved.selectedBarId || NO_BAR;
+} else if (saved && typeof saved.barWeight === "number") {
+  // Older version stored a single bar weight: keep it as the user's bar
+  bars = [{ id: "b-saved", name: "Bar", weight: saved.barWeight }];
+  selectedBarId = "b-saved";
+} else {
+  bars = DEFAULT_BARS.map((b) => ({ ...b }));
+  selectedBarId = bars[0].id;
+}
+
+function selectedBar() {
+  return bars.find((b) => b.id === selectedBarId) || null;
+}
+function ensureSelection() {
+  if (selectedBarId !== NO_BAR && !selectedBar()) {
+    selectedBarId = bars.length ? bars[0].id : NO_BAR;
+  }
+}
+ensureSelection();
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 function defaultColorFor(w) {
   if (w >= 45) return "#3B4A5A";
@@ -174,9 +260,130 @@ function solveLoad(perSideTarget, plateInput) {
   return { used, remainder: Math.max(0, remaining) };
 }
 
+/* ---------- Main screen ---------- */
+
+function renderBarPicker() {
+  const picker = document.getElementById("barPicker");
+  const options = [
+    ...[...bars].sort((a, b) => b.weight - a.weight).map((b) => ({ id: b.id, name: b.name || "Bar", sub: `${b.weight} ${unit}` })),
+    { id: NO_BAR, name: "No bar", sub: `0 ${unit}` },
+  ];
+  picker.innerHTML = options.map((o) => `
+    <button class="bar-pick${o.id === selectedBarId ? " active" : ""}" data-id="${escapeHtml(o.id)}">
+      ${escapeHtml(o.name)}<small>${o.sub}</small>
+    </button>`).join("");
+  picker.querySelectorAll(".bar-pick").forEach((btn) => {
+    btn.onclick = () => {
+      selectedBarId = btn.dataset.id;
+      saveConfig();
+      renderBarPicker(); renderResult();
+    };
+  });
+}
+
+function renderResult() {
+  const area = document.getElementById("resultArea");
+  const targetVal = parseFloat(document.getElementById("target").value);
+  const barObj = selectedBar();
+  const bar = barObj ? (parseFloat(barObj.weight) || 0) : 0;
+
+  if (!targetVal || targetVal <= 0) { area.innerHTML = ""; return; }
+
+  if (targetVal < bar) {
+    area.innerHTML = `<div class="warn">Target is lighter than the bar itself (${bar} ${unit}).</div>`;
+    return;
+  }
+
+  const perSide = (targetVal - bar) / 2;
+  const plateInput = plates.filter((p) => p.count >= 2)
+    .map((p) => ({ weight: p.weight, pairsAvailable: Math.floor(p.count / 2) }));
+  const { used, remainder } = solveLoad(perSide, plateInput);
+  const achievedPerSide = perSide - remainder;
+  const achievedTotal = Math.round((bar + achievedPerSide * 2) * 1000) / 1000;
+  const exact = remainder < 1e-6;
+
+  const colorFor = (w) => {
+    const match = plates.find((p) => p.weight === w);
+    return plateColor(match || w);
+  };
+  const blocks = (list) => list.map((u) => {
+    const c = colorFor(u.weight);
+    return `<div class="plate-block" style="background:${c.bg};border:2px solid ${c.ring};height:${plateHeight(u.weight)}px;width:${plateWidth(u.weight)}px"></div>`.repeat(u.count);
+  }).join("");
+
+  const chips = used.length === 0
+    ? `<div class="empty-note">${barObj ? "Just the bar — no plates needed." : "No plates needed."}</div>`
+    : `<div class="chips">${used.map(u => `<div class="chip" style="background:${colorFor(u.weight).bg}">${u.weight} × ${u.count}</div>`).join("")}</div>`;
+
+  area.innerHTML = `
+    <div class="card">
+      <div class="bar-visual">
+        ${blocks([...used].reverse())}
+        <div class="bar-shaft"${barObj ? "" : ' style="background:#2A323A"'}></div>
+        ${blocks(used)}
+      </div>
+      <div class="result-total" style="color:${exact ? '#E8B923' : '#ECEEF0'}">
+        ${achievedTotal}<span class="result-unit">${unit}</span>
+      </div>
+      ${exact
+        ? `<div class="result-sub" style="color:#3E8A67">Exact match</div>`
+        : `<div class="result-sub" style="color:#C9971F">Closest possible — off by ${(remainder*2).toFixed(2)} ${unit} (short ${remainder.toFixed(2)} ${unit} per side)</div>`
+      }
+      <div class="per-side">
+        <div class="per-side-label">Per side${barObj ? ` · ${escapeHtml(barObj.name || "Bar")} ${bar} ${unit}` : " · no bar"}</div>
+        ${chips}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- Settings screen ---------- */
+
+function renderBars() {
+  const list = document.getElementById("barList");
+  if (!bars.length) {
+    list.innerHTML = `<div class="empty-list">No bars yet. Add one below.</div>`;
+    return;
+  }
+  list.innerHTML = bars.map((b) => `
+    <div class="bar-row">
+      <input type="text" data-id="${escapeHtml(b.id)}" data-field="name" value="${escapeHtml(b.name)}" aria-label="Bar name" />
+      <input type="number" inputmode="decimal" data-id="${escapeHtml(b.id)}" data-field="weight" value="${b.weight}" aria-label="Bar weight" />
+      <span class="unit-note">${unit}</span>
+      <button class="del-btn" data-id="${escapeHtml(b.id)}" aria-label="Delete bar">✕</button>
+    </div>`).join("");
+
+  list.querySelectorAll("input").forEach((input) => {
+    input.oninput = () => {
+      const { id, field } = input.dataset;
+      bars = bars.map((b) => {
+        if (b.id !== id) return b;
+        if (field === "weight") {
+          const w = parseFloat(input.value);
+          return { ...b, weight: isNaN(w) || w < 0 ? 0 : w };
+        }
+        return { ...b, name: input.value };
+      });
+      saveConfig();
+    };
+  });
+  list.querySelectorAll(".del-btn").forEach((btn) => {
+    btn.onclick = () => {
+      bars = bars.filter((b) => b.id !== btn.dataset.id);
+      ensureSelection();
+      saveConfig();
+      renderBars();
+    };
+  });
+}
+
 function renderPlates() {
   const list = document.getElementById("plateList");
   list.innerHTML = "";
+  if (!plates.length) {
+    list.innerHTML = `<div class="empty-list">No plates yet. Add one below.</div>`;
+    return;
+  }
   [...plates].sort((a, b) => b.weight - a.weight).forEach((p) => {
     const c = plateColor(p);
     const row = document.createElement("div");
@@ -200,14 +407,14 @@ function renderPlates() {
       const id = btn.dataset.id, d = parseInt(btn.dataset.d);
       plates = plates.map((p) => p.id === id ? { ...p, count: Math.max(0, p.count + d) } : p);
       saveConfig();
-      renderPlates(); renderResult();
+      renderPlates();
     };
   });
   list.querySelectorAll(".del-btn").forEach((btn) => {
     btn.onclick = () => {
       plates = plates.filter((p) => p.id !== btn.dataset.id);
       saveConfig();
-      renderPlates(); renderResult();
+      renderPlates();
     };
   });
   list.querySelectorAll(".color-swatch input").forEach((input) => {
@@ -215,94 +422,22 @@ function renderPlates() {
       const id = input.dataset.id;
       plates = plates.map((p) => p.id === id ? { ...p, color: input.value } : p);
       saveConfig();
-      renderPlates(); renderResult();
+      renderPlates();
     };
   });
 }
 
-function renderResult() {
-  const area = document.getElementById("resultArea");
-  const targetVal = parseFloat(document.getElementById("target").value);
-  const bar = parseFloat(document.getElementById("barWeight").value) || 0;
-  barWeight = bar;
-
-  if (!targetVal || targetVal <= 0) { area.innerHTML = ""; return; }
-
-  if (targetVal < bar) {
-    area.innerHTML = `<div class="warn">Target is lighter than the bar itself (${bar} ${unit}).</div>`;
-    return;
-  }
-
-  const perSide = (targetVal - bar) / 2;
-  const plateInput = plates.filter((p) => p.count >= 2)
-    .map((p) => ({ weight: p.weight, pairsAvailable: Math.floor(p.count / 2) }));
-  const { used, remainder } = solveLoad(perSide, plateInput);
-  const achievedPerSide = perSide - remainder;
-  const achievedTotal = bar + achievedPerSide * 2;
-  const exact = remainder < 1e-6;
-
-  const colorFor = (w) => {
-    const match = plates.find((p) => p.weight === w);
-    return plateColor(match || w);
-  };
-
-  let plateBlocks = "";
-  [...used].reverse().forEach((u) => {
-    const c = colorFor(u.weight);
-    for (let j = 0; j < u.count; j++) {
-      plateBlocks += `<div class="plate-block" style="background:${c.bg};border:2px solid ${c.ring};height:${plateHeight(u.weight)}px;width:${plateWidth(u.weight)}px"></div>`;
-    }
-  });
-  let plateBlocksR = "";
-  used.forEach((u) => {
-    const c = colorFor(u.weight);
-    for (let j = 0; j < u.count; j++) {
-      plateBlocksR += `<div class="plate-block" style="background:${c.bg};border:2px solid ${c.ring};height:${plateHeight(u.weight)}px;width:${plateWidth(u.weight)}px"></div>`;
-    }
-  });
-
-  const chips = used.length === 0
-    ? `<div class="empty-note">Just the bar — no plates needed.</div>`
-    : `<div class="chips">${used.map(u => `<div class="chip" style="background:${colorFor(u.weight).bg}">${u.weight} × ${u.count}</div>`).join("")}</div>`;
-
-  area.innerHTML = `
-    <div class="card">
-      <div class="bar-visual">
-        ${plateBlocks}
-        <div class="bar-shaft"></div>
-        ${plateBlocksR}
-      </div>
-      <div class="result-total" style="color:${exact ? '#E8B923' : '#ECEEF0'}">
-        ${achievedTotal}<span class="result-unit">${unit}</span>
-      </div>
-      ${exact
-        ? `<div class="result-sub" style="color:#3E8A67">Exact match</div>`
-        : `<div class="result-sub" style="color:#C9971F">Closest possible — off by ${(remainder*2).toFixed(2)} ${unit} (short ${remainder.toFixed(2)} ${unit} per side)</div>`
-      }
-      <div class="per-side">
-        <div class="per-side-label">Per side</div>
-        ${chips}
-      </div>
-    </div>
-  `;
+function setUnit(u) {
+  unit = u;
+  document.getElementById("unitLb").classList.toggle("active", u === "lb");
+  document.getElementById("unitKg").classList.toggle("active", u === "kg");
+  saveConfig();
+  renderBars(); renderPlates();
 }
 
-document.getElementById("unitLb").onclick = () => {
-  unit = "lb";
-  document.getElementById("unitLb").classList.add("active");
-  document.getElementById("unitKg").classList.remove("active");
-  saveConfig();
-  renderPlates(); renderResult();
-};
-document.getElementById("unitKg").onclick = () => {
-  unit = "kg";
-  document.getElementById("unitKg").classList.add("active");
-  document.getElementById("unitLb").classList.remove("active");
-  saveConfig();
-  renderPlates(); renderResult();
-};
-document.getElementById("barWeight").oninput = () => { saveConfig(); renderResult(); };
-document.getElementById("target").oninput = renderResult;
+document.getElementById("unitLb").onclick = () => setUnit("lb");
+document.getElementById("unitKg").onclick = () => setUnit("kg");
+
 document.getElementById("addPlateBtn").onclick = () => {
   const w = parseFloat(document.getElementById("newWeight").value);
   if (!w || w <= 0) return;
@@ -311,20 +446,57 @@ document.getElementById("addPlateBtn").onclick = () => {
   }
   document.getElementById("newWeight").value = "";
   saveConfig();
-  renderPlates(); renderResult();
+  renderPlates();
 };
 document.getElementById("newWeight").addEventListener("keydown", (e) => {
   if (e.key === "Enter") document.getElementById("addPlateBtn").click();
 });
 
-// Restore saved bar weight / unit into the UI
-document.getElementById("barWeight").value = barWeight;
-if (unit === "kg") {
-  document.getElementById("unitKg").classList.add("active");
-  document.getElementById("unitLb").classList.remove("active");
-}
+document.getElementById("addBarBtn").onclick = () => {
+  const nameEl = document.getElementById("newBarName");
+  const weightEl = document.getElementById("newBarWeight");
+  const w = parseFloat(weightEl.value);
+  if (isNaN(w) || w < 0) { weightEl.focus(); return; }
+  const id = `b-${Date.now()}`;
+  bars.push({ id, name: nameEl.value.trim() || "Bar", weight: w });
+  if (selectedBarId === NO_BAR && bars.length === 1) selectedBarId = id;
+  nameEl.value = ""; weightEl.value = "";
+  saveConfig();
+  renderBars();
+};
+["newBarName", "newBarWeight"].forEach((id) => {
+  document.getElementById(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("addBarBtn").click();
+  });
+});
 
-renderPlates();
+document.getElementById("target").oninput = renderResult;
+
+/* ---------- Screens (hash, so the phone's back button closes settings) ---------- */
+
+function showView() {
+  const settings = location.hash === "#settings";
+  document.getElementById("settingsView").hidden = !settings;
+  document.getElementById("mainView").hidden = settings;
+  if (settings) {
+    renderBars(); renderPlates();
+  } else {
+    ensureSelection();
+    renderBarPicker(); renderResult();
+  }
+  window.scrollTo(0, 0);
+}
+let openedFromMain = false;
+document.getElementById("openSettings").onclick = () => { openedFromMain = true; location.hash = "settings"; };
+document.getElementById("closeSettings").onclick = () => {
+  // Go back only if settings was opened from inside the app; otherwise just switch screens.
+  if (openedFromMain) { openedFromMain = false; history.back(); }
+  else history.replaceState(null, "", location.pathname + location.search), showView();
+};
+window.addEventListener("hashchange", showView);
+
+setUnit(unit);
+showView();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
