@@ -78,6 +78,30 @@
   .add-row.bars input[type=number] { width: 84px; }
   .empty-list { color: #8A97A3; font-size: 14px; margin-bottom: 10px; }
   [hidden] { display: none !important; }
+
+  /* Main screen: exactly one screen tall, never scrolls; the bar picture shrinks to fit. */
+  html.main-mode, html.main-mode body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  html.main-mode .wrap {
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);
+  }
+  #mainView { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #mainView h1 { font-size: clamp(26px, 8vw, 40px); margin: 0 0 clamp(10px, 2.5vh, 28px); }
+  #mainView .card { padding: 12px 14px; margin-bottom: 12px; flex-shrink: 0; }
+  #mainView .label { margin-bottom: 6px; }
+  #mainView .bar-pick { padding: 8px 12px; }
+  #mainView .target-input { font-size: 24px; padding: 10px 12px; }
+  #resultArea { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #resultArea > .card { flex: 1; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  #resultArea .bar-visual { flex: 1 1 auto; min-height: 40px; max-height: 190px; padding: 6px 0; overflow: hidden; }
+  #resultArea .plate-block { max-height: 100%; flex-shrink: 1; min-width: 4px; }
+  #resultArea .bar-shaft { flex-shrink: 1; min-width: 24px; }
+  #resultArea .result-total { font-size: clamp(32px, 6vh, 48px); line-height: 1.1; flex-shrink: 0; }
+  #resultArea .result-sub { flex-shrink: 0; }
+  #resultArea .per-side { padding-top: 10px; margin-top: 8px; flex-shrink: 0; }
+  #resultArea .per-side-label { margin-bottom: 8px; }
+  #resultArea .chip { padding: 5px 10px; }
 </style>
 </head>
 <body>
@@ -322,7 +346,7 @@ function renderResult() {
   };
   const blocks = (list) => list.map((u) => {
     const c = colorFor(u.weight);
-    return `<div class="plate-block" style="background:${c.bg};border:2px solid ${c.ring};height:${plateHeight(u.weight)}px;width:${plateWidth(u.weight)}px"></div>`.repeat(u.count);
+    return `<div class="plate-block" style="background:${c.bg};border:2px solid ${c.ring};height:${(plateHeight(u.weight) / 150 * 100).toFixed(1)}%;width:${plateWidth(u.weight)}px"></div>`.repeat(u.count);
   }).join("");
 
   const chips = used.length === 0
@@ -490,6 +514,10 @@ document.getElementById("addBarBtn").onclick = () => {
 });
 
 document.getElementById("target").oninput = renderResult;
+// Enter / Go on the phone keyboard closes it so the result is in view.
+document.getElementById("target").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") e.target.blur();
+});
 
 /* ---------- Screens (hash, so the phone's back button closes settings) ---------- */
 
@@ -497,6 +525,7 @@ function showView() {
   const settings = location.hash === "#settings";
   document.getElementById("settingsView").hidden = !settings;
   document.getElementById("mainView").hidden = settings;
+  document.documentElement.classList.toggle("main-mode", !settings);
   if (settings) {
     renderBars(); renderPlates();
   } else {
