@@ -17,6 +17,8 @@ const loggedOut: CanActivateFn = () => {
 export const routes: Routes = [
   { path: 'login', canActivate: [loggedOut], loadComponent: () => import('./pages/auth').then((m) => m.AuthPage) },
   { path: 'join', canActivate: [loggedOut], loadComponent: () => import('./pages/auth').then((m) => m.AuthPage) },
+  // The plate calculator on its own: no account needed, nothing sent to the server.
+  { path: 'calculator', loadComponent: () => import('./pages/plates').then((m) => m.PlatesPage) },
   { path: 'active', canActivate: [loggedIn], loadComponent: () => import('./pages/active').then((m) => m.ActivePage) },
   { path: 'active/finish', canActivate: [loggedIn], loadComponent: () => import('./pages/finish').then((m) => m.FinishPage) },
   {

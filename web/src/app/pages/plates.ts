@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, type OnInit, signal } from '@angular/core';
 import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../core/auth';
 import { uid } from '../core/format';
 import { type BarDef, defaultColor, type GearConfig, lighten, loadGear, NO_BAR, type Plate, plateHeight, plateWidth, saveGear, solve } from '../core/plates';
 import { Units } from '../core/units';
@@ -9,11 +11,11 @@ import { Icon } from '../shared/icon';
 /** "What goes on the bar": type a target weight, see the plates for each side. Gear lives on this phone. */
 @Component({
   selector: 'app-plates',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, RouterLink, Icon],
   template: `
     <div class="page">
       <div class="topbar">
-        <button class="iconbtn" (click)="gearOpen() ? gearOpen.set(false) : location.back()" aria-label="Back"><app-icon name="left" /></button>
+        <button class="iconbtn" (click)="back()" aria-label="Back"><app-icon name="left" /></button>
         <h1>{{ gearOpen() ? 'Your gear' : 'Plate calculator' }}</h1>
         @if (!gearOpen()) {
           <button class="iconbtn" (click)="gearOpen.set(true)" aria-label="Bars and plates"><app-icon name="settings" /></button>
@@ -74,6 +76,9 @@ import { Icon } from '../shared/icon';
             </div>
           }
         }
+        @if (!auth.loggedIn()) {
+          <p class="center small muted mt-lg">Your bars and plates are saved on this phone. <a routerLink="/login" style="color: var(--gold)">Log in</a> to track workouts too.</p>
+        }
       } @else {
         <div class="card">
           <span class="label">Unit</span>
@@ -127,7 +132,9 @@ import { Icon } from '../shared/icon';
 })
 export class PlatesPage implements OnInit {
   private readonly units = inject(Units);
-  protected readonly location = inject(Location);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  protected readonly auth = inject(AuthService);
 
   /** ?target= pre-fills the weight, e.g. when opened from an exercise in a workout. */
   readonly targetParam = input<string>('', { alias: 'target' });
@@ -155,6 +162,13 @@ export class PlatesPage implements OnInit {
     ),
   );
   protected readonly blocksLeft = computed(() => [...this.blocksRight()].reverse());
+
+  protected back(): void {
+    if (this.gearOpen()) this.gearOpen.set(false);
+    // Opened directly (a bookmark, the home-screen shortcut): there is no screen to go back to.
+    else if ((history.state?.navigationId ?? 1) > 1) this.location.back();
+    else void this.router.navigateByUrl(this.auth.loggedIn() ? '/workout' : '/login');
+  }
 
   ngOnInit(): void {
     if (this.targetParam()) this.target.set(this.targetParam());

@@ -1,13 +1,14 @@
 import { Component, inject, type OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, errorText } from '../core/api';
 import { AuthService } from '../core/auth';
+import { Icon } from '../shared/icon';
 
 /** Log in, join with an invite link, or (on a brand-new server) create the first account. */
 @Component({
   selector: 'app-auth',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink, Icon],
   template: `
     <div class="page bare" style="max-width: 420px; padding-top: calc(env(safe-area-inset-top) + 48px)">
       <div class="eyebrow">Load</div>
@@ -59,6 +60,7 @@ import { AuthService } from '../core/auth';
       } @else if (mode() === 'join') {
         <p class="center muted mt-lg">Already have an account? <button class="linkbtn" (click)="mode.set('login')">Log in</button></p>
       }
+      <p class="center mt-lg"><a class="btn" routerLink="/calculator"><app-icon name="calculator" [size]="18" /> Just the plate calculator</a></p>
     </div>
   `,
 })

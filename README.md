@@ -32,7 +32,7 @@ It started life as a plate-loading calculator ("what goes on the bar"), which is
 - Private profiles with follow requests. Any single workout can be kept private.
 
 **Tools**
-- Plate calculator: target weight in, plates per side out, using the bars and plates you own.
+- Plate calculator: target weight in, plates per side out, using the bars and plates you own. It also works on its own, with no account, at `/calculator` (there is a button for it on the login screen, and a long-press shortcut on the Android app icon). Bars and plates are saved on the phone.
 - lb or kg, miles or km, inches or cm, per person.
 - Import your history from Hevy (CSV), and export everything as CSV at any time.
 
