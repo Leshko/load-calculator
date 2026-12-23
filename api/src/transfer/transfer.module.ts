@@ -22,6 +22,7 @@ import {
   WorkoutsService,
 } from '../workouts/workouts.service.js';
 import { WorkoutsModule } from '../workouts/workouts.module.js';
+import { ExerciseMatcher, guessFromName } from './matching.js';
 
 const importSchema = z.object({
   workouts: z
@@ -55,15 +56,6 @@ type ImportInput = z.infer<typeof importSchema>;
 type ImportSet =
   ImportInput['workouts'][number]['exercises'][number]['sets'][number];
 
-/** "Triceps Push-down" and "tricep pushdown" are the same exercise. */
-export function nameKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/triceps/g, 'tricep')
-    .replace(/biceps/g, 'bicep')
-    .replace(/[^a-z0-9]/g, '');
-}
-
 /** Guesses what an unknown exercise measures from the numbers its sets carry. */
 export function guessType(sets: ImportSet[]): string {
   const has = (k: 'weightKg' | 'reps' | 'distanceM' | 'durationSec') =>
@@ -90,12 +82,12 @@ export class TransferService {
     const known = await this.exercises.find({
       where: [{ ownerId: IsNull() }, { ownerId: userId, archived: false }],
     });
-    const byName = new Map<string, number>();
+    const matcher = new ExerciseMatcher();
     // Built-in first, then the user's own on top, so their own exercise wins a name clash.
     for (const e of known.filter((x) => x.ownerId === null))
-      byName.set(nameKey(e.name), e.id);
+      matcher.add(e.name, e.id);
     for (const e of known.filter((x) => x.ownerId !== null))
-      byName.set(nameKey(e.name), e.id);
+      matcher.add(e.name, e.id);
 
     const existing: { startedAt: number; title: string }[] =
       await this.db.query(
@@ -118,21 +110,18 @@ export class TransferService {
         seen.add(key);
         const exercises: WorkoutInput['exercises'] = [];
         for (const e of w.exercises) {
-          let exerciseId = byName.get(nameKey(e.name));
+          let exerciseId = matcher.find(e.name);
           if (!exerciseId) {
-            const created = await manager
-              .getRepository(Exercise)
-              .save(
-                manager
-                  .getRepository(Exercise)
-                  .create({
-                    name: e.name,
-                    type: guessType(e.sets),
-                    ownerId: userId,
-                  }),
-              );
+            const created = await manager.getRepository(Exercise).save(
+              manager.getRepository(Exercise).create({
+                name: e.name,
+                type: guessType(e.sets),
+                ...guessFromName(e.name),
+                ownerId: userId,
+              }),
+            );
             exerciseId = created.id;
-            byName.set(nameKey(e.name), exerciseId);
+            matcher.add(e.name, exerciseId);
             exercisesCreated++;
           }
           exercises.push({
