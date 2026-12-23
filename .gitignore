@@ -1,4 +1,9 @@
 node_modules/
+dist/
+.angular/
+data/
+.migration-data/
+*.log
 .DS_Store
-Thumbs.db
-.netlify/
+.netlify
+*.tsbuildinfo
