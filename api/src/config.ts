@@ -38,17 +38,36 @@ export function jwtSecret(): string {
   return (cachedSecret = readFileSync(file, 'utf8').trim());
 }
 
-/** One copy of the database per day, taken at startup before anything touches it. Keeps the newest 14. */
-export function backupDatabase(): void {
-  if (!existsSync(DB_FILE)) return;
+const BACKUP_NAME = /^load-\d{4}-\d{2}-\d{2}\.db$/;
+
+/** Where today's backup goes, or null when it has already been taken. Also clears out all but the newest 14. */
+function backupTarget(): string | null {
   ensureDataDirs();
-  const today = new Date().toISOString().slice(0, 10);
-  const target = join(BACKUP_DIR, `load-${today}.db`);
-  if (!existsSync(target)) copyFileSync(DB_FILE, target);
   const old = readdirSync(BACKUP_DIR)
-    .filter((f) => /^load-\d{4}-\d{2}-\d{2}\.db$/.test(f))
+    .filter((f) => BACKUP_NAME.test(f))
     .sort()
     .reverse()
     .slice(14);
   for (const f of old) unlinkSync(join(BACKUP_DIR, f));
+  const today = new Date().toISOString().slice(0, 10);
+  const target = join(BACKUP_DIR, `load-${today}.db`);
+  return existsSync(target) ? null : target;
+}
+
+/** One copy of the database per day, taken at startup before anything touches it. */
+export function backupDatabase(): void {
+  if (!existsSync(DB_FILE)) return;
+  const target = backupTarget();
+  if (target) copyFileSync(DB_FILE, target);
+}
+
+/**
+ * The same daily copy for a server that stays up for weeks. The database is open, so SQLite writes
+ * the copy itself (a consistent snapshot) instead of the file being copied from under it.
+ */
+export async function backupOpenDatabase(
+  query: (sql: string, params: unknown[]) => Promise<unknown>,
+): Promise<void> {
+  const target = backupTarget();
+  if (target) await query('VACUUM INTO ?', [target]);
 }

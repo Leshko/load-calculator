@@ -1,5 +1,9 @@
 .git
 .github
+**/node_modules
+**/dist
+**/.angular
+**/data
+**/*.tsbuildinfo
 README.md
 docker-compose.yml
-.gitignore

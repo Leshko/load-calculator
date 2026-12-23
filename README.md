@@ -1,57 +1,112 @@
-# Load Calculator
+# Load
 
-"What goes on the bar." Enter a target weight and it shows which plates to load on each side, using only the plates you own.
+A workout tracker for you and a few friends, running on your own server. Log workouts set by set, build routines, watch your numbers go up, and follow each other's training.
 
-- Pick a bar (or "No bar") with the quick buttons above the target weight.
-- One-sided bars (the built-in "One-sided" weighs nothing; tick "One-sided" on any bar in settings) put every plate on one side instead of in pairs.
-- Type a target and get a picture of the loaded bar, plates per side, and the closest weight possible when it can't be hit exactly.
-- The settings screen (gear icon) holds the unit (lb or kg), your bars (name and weight) and your plates (how many you own, both sides combined, and their colors).
-- Settings are saved in the browser (localStorage).
-- Installable as an app on a phone (PWA) and works offline.
+It started life as a plate-loading calculator ("what goes on the bar"), which is still in there.
 
-## Files
+## What it does
 
-It is a static site with no build step:
+**Logging**
+- Start an empty workout or a routine. For every set: weight and reps (or time, distance, added or assisted bodyweight, depending on the exercise).
+- Last time's numbers are shown next to each set; tap to copy them in.
+- Warm-up, failure and drop sets, RPE, supersets, notes per exercise.
+- Rest timer per exercise, with a sound and a buzz when it ends.
+- Works with no signal: the workout lives on the phone and uploads when you are back online.
 
-- `index.html` – the whole app (HTML, CSS and JavaScript)
-- `manifest.json`, `icon-192.png`, `icon-512.png` – app install info and icons
-- `sw.js` – service worker that caches the app for offline use. Bump `CACHE_NAME` when you change files so phones pick up the new version.
+**Routines**
+- Plan exercises, sets and target numbers once; group routines in folders.
+- Share a routine with a link; friends save their own copy.
+- After a workout that drifted from the routine, one tap updates the routine.
 
-## Run locally
+**Exercises**
+- 570+ built-in exercises with muscle groups and equipment. Add your own.
+- Per exercise: progress charts, personal records, best weight at each rep count, full history.
 
-Open `index.html` in a browser, or serve the folder (the service worker only runs over http):
+**Progress**
+- Personal records awarded automatically (heaviest weight, estimated 1RM, best set, most reps, longest, farthest).
+- Weekly charts, week streak, calendar, sets per muscle group, this month against last.
+- Body weight, body fat, tape measurements and progress photos.
 
-```
-npx serve .
-```
+**Friends**
+- Feed of the people you follow, plus Discover. Likes, comments, notifications.
+- Private profiles with follow requests. Any single workout can be kept private.
 
-## Docker
+**Tools**
+- Plate calculator: target weight in, plates per side out, using the bars and plates you own.
+- lb or kg, miles or km, inches or cm, per person.
+- Import your history from Hevy (CSV), and export everything as CSV at any time.
 
-Every push to `main` builds an image (amd64 and arm64) and publishes it to `ghcr.io/leshko/load-calculator:latest`. It is a small nginx container that serves the app on port 80.
+## Install on Unraid
 
-```
-docker run -d --name load-calculator -p 8085:80 --restart unless-stopped ghcr.io/leshko/load-calculator:latest
-```
-
-or `docker compose up -d` with the included `docker-compose.yml`. Then open `http://<server>:8085`.
-
-### Unraid
-
-1. Docker tab → **Add Container** (at the bottom).
+1. Docker tab → **Add Container**.
 2. Fill in:
    - **Name:** `load-calculator`
    - **Repository:** `ghcr.io/leshko/load-calculator:latest`
    - **Network Type:** `Bridge`
    - **WebUI:** `http://[IP]:[PORT:80]/`
-   - **Add another Path, Port, Variable…** → **Port**: Container Port `80`, Host Port `8085` (any free port), Connection Type `TCP`.
-3. **Apply.** Open it from the container's icon → WebUI, or `http://<unraid-ip>:8085`.
+   - **Add another Path, Port, Variable…** → **Port**: Container Port `80`, Host Port `8085` (any free port), `TCP`.
+   - **Add another Path, Port, Variable…** → **Path**: Container Path `/data`, Host Path `/mnt/user/appdata/load`.
+3. **Apply**, then open `http://<unraid-ip>:8085`.
 
-No volumes are needed: your plates and settings are saved in each phone's browser, not on the server.
+> **The `/data` path is not optional.** Accounts, workouts and photos are stored there. Without it, everything is erased the next time the container is updated.
 
-To update after a new push, click the container's icon → **Force update** (or turn on auto-updates with the CA Auto Update plugin).
+**Already running the old plate calculator container?** Edit it, add the `/data` path from step 2, and apply. Nothing else changes. Plates and bars you set up on a phone carry over to the new plate calculator on that phone.
 
-Installing it to a phone's home screen as an app (and offline use) needs HTTPS, for example through a reverse proxy or Cloudflare tunnel. Over plain `http://<ip>` the calculator still works in the browser.
+### Any other Docker host
 
-## Netlify
+```bash
+docker run -d --name load-calculator -p 8085:80 -v "$(pwd)/data:/data" --restart unless-stopped ghcr.io/leshko/load-calculator:latest
+```
 
-Also deployed on Netlify at https://warm-gaufre-854a91.netlify.app. Publish directory is the repo root; there is no build command.
+or `docker compose up -d` with the included `docker-compose.yml`.
+
+## First run
+
+1. Open the app. The first account created owns the server.
+2. Profile → gear icon → **Invite a friend** gives you a link. Anyone with the link can create an account; make a new link whenever you like and the old one stops working.
+3. As the owner you can also reset a friend's password or remove an account, in the same place.
+
+### Getting it onto phones
+
+For friends outside your house, and for "Add to Home Screen" with offline use, the app has to be reachable over **HTTPS**: put it behind a reverse proxy (Nginx Proxy Manager, SWAG) or a Cloudflare Tunnel pointing at port 8085. Over plain `http://<ip>` it still works in a browser on your home network, but phones will not install it or keep it available offline.
+
+Then on the phone: open the address, Share → **Add to Home Screen** (iPhone) or menu → **Install app** (Android).
+
+### Bringing your history from Hevy
+
+In Hevy: Profile → Settings → Export & Import Data → **Export Workouts**. In Load: Profile → gear icon → **Choose Hevy CSV file**. Exercises are matched to the built-in library by name; anything unknown becomes a custom exercise. Importing the same file twice does not create duplicates.
+
+## Backups and updates
+
+- Everything lives in the `/data` folder: `load.db` (the database), `uploads/` (photos), `backups/` (a copy of the database per day, newest 14 kept).
+- To back up, copy that folder. To move servers, move that folder.
+- To update: Unraid → the container's icon → **Force update**. A new image is published on every push to `main`. Database changes are applied automatically at start-up.
+
+Optional settings (environment variables): `PORT` (default `80`), `DATA_DIR` (default `/data`), `JWT_SECRET` (default: generated once and kept in `/data/jwt-secret`).
+
+## What it does not do
+
+A web app cannot do everything a native app can: there is no Apple Watch or Wear OS app, no lock-screen live activity, no Apple Health / Google Fit / Strava sync, and no exercise demonstration videos. The rest timer alerts while the app is on screen; phones may silence it when the app is in the background.
+
+## Development
+
+Two folders, one container:
+
+- `web/` – the app (Angular). Screens in `src/app/pages`, shared pieces in `src/app/shared`, data and helpers in `src/app/core`.
+- `api/` – the server (NestJS, SQLite through TypeORM). It serves the API under `/api` and the built app for everything else.
+
+```bash
+cd api && npm install && npm run start:dev
+```
+
+```bash
+cd web && npm install && npx ng serve
+```
+
+The app is then on `http://localhost:4200`, talking to the server on port 3000.
+
+Tests: `npm test` and `npm run test:e2e` in `api/`.
+
+Changing the database: edit `api/src/db/entities.ts`, then `npm run migration:generate --name=what-changed` in `api/` and add the new class to `api/src/db/migrations/index.ts`. Migrations run at start-up; never edit one that has shipped.
+
+Weights, distances and sizes are stored in metric (kg, metres, cm) and converted on screen. Times are stored as milliseconds since 1970 (UTC); weeks and days are worked out in the phone's own time zone.

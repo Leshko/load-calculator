@@ -1,9 +1,12 @@
 services:
-  load-calculator:
+  load:
     image: ghcr.io/leshko/load-calculator:latest
     # To build from this folder instead of pulling, comment out "image" and use:
     # build: .
     container_name: load-calculator
     ports:
       - "8085:80"
+    volumes:
+      # Accounts, workouts, photos and backups. Without this, everything is lost when the container is replaced.
+      - ./data:/data
     restart: unless-stopped
